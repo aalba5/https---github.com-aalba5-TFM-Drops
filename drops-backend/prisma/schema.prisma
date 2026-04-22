@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  habits    Habit[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  color     String   @default("#6366f1")
+  icon      String   @default("📌")
+  createdAt DateTime @default(now())
+
+  habits    Habit[]
+}
+
+model Habit {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String?
+  frequency   String   @default("daily")
+  color       String   @default("#6366f1")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  categoryId  Int?
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  entries     HabitEntry[]
+}
+
+model HabitEntry {
+  id          Int      @id @default(autoincrement())
+  date        String
+  completed   Boolean  @default(true)
+  note        String?
+  createdAt   DateTime @default(now())
+
+  habitId     Int
+  habit       Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+}
